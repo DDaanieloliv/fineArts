@@ -1,15 +1,16 @@
 import { Component, inject } from '@angular/core';
-import { ContentHero } from '../content-hero/content-hero';
-import { ContentEditorial } from '../content-editorial/content-editorial';
-import { CastSection } from '../cast-section/cast-section';
-import { MoreLikeSection } from '../more-like-section/more-like-section';
 import { ActivatedRoute } from '@angular/router';
-import { CollectionGrid } from '../collection-grid/collection-grid';
 import { Poster } from '../../core/model/poster.model';
 import { HttpService } from '../../core/services/http.service';
+import { ContentHero } from '../../components/content-hero/content-hero';
+import { ContentEditorial } from '../../components/content-editorial/content-editorial';
+import { CastSection } from '../../components/cast-section/cast-section';
+import { MoreLikeSection } from '../../components/more-like-section/more-like-section';
+import { CollectionGrid } from '../../components/collection-grid/collection-grid';
+import { FeaturedIn } from '../../components/featured-in/featured-in';
 
 @Component({
-  imports: [ ContentHero, ContentEditorial, CastSection, MoreLikeSection, CollectionGrid ],
+  imports: [ ContentHero, ContentEditorial, CastSection, MoreLikeSection, CollectionGrid, FeaturedIn ],
   selector: 'app-content-page',
   styleUrl: './content-page.scss',
   templateUrl: './content-page.html',

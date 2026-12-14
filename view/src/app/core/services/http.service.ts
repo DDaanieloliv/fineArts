@@ -68,21 +68,8 @@ export class HttpService {
   }
 
   public getPostersByCollectionId(id: number): Poster[] {
-    const collection = this.mockCollections.find(
-      (collection) => collection.id === id
-    );
-
-    if (!collection) {
-      return [];
-    }
-
     return this.mockData.filter((poster) =>
-      collection.genre.some((genre) =>
-        poster.genre.some(
-          (posterGenre) =>
-            posterGenre.trim().toLowerCase() === genre.trim().toLowerCase()
-        )
-      )
+        poster.collectionIds.includes(id)
     );
   }
 

@@ -1,13 +1,6 @@
-.lists_section {
-  background: var(--warm-white);
-  padding: 56px 0;
-  border-bottom: 1px solid var(--warm-beige);
-}
-
-.container {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 48px;
+.featured_in {
+  margin-top: 48px;
+  padding-bottom: 48px;
 }
 
 .section_label {
@@ -20,12 +13,6 @@
   font-weight: 500;
 }
 
-
-.featured_in {
-  margin-top: 48px;
-  padding-bottom: 48px;
-}
-
 .featured_in_list {
   list-style: none;
   padding: 0;
@@ -36,7 +23,7 @@
   }
 
   a {
-    color: var(--red);
+    color: var(--soft-black);
     text-decoration: underline;
     text-underline-offset: 2px;
   }

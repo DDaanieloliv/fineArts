@@ -11,12 +11,6 @@
   padding: 16px 0 0;
 }
 
-.container {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 48px;
-}
-
 .isContentPage {
   padding: 0;
 
@@ -207,7 +201,7 @@ i {
   font-weight: 600;
   letter-spacing: .12em;
   text-transform: uppercase;
-  padding: 3px 7px;
+  padding: 3px 0px;
   line-height: 1;
 }
 
@@ -245,16 +239,7 @@ i {
 }
 
 
-@media (max-width: 1000px) {
-  .container {
-    padding: 0 32px;
-  }
-}
-
 @media (max-width: 760px) {
-  .container {
-    padding: 0 24px;
-  }
 
   .row_block {
     margin-bottom: 32px;
@@ -268,10 +253,6 @@ i {
 }
 
 @media (max-width: 480px) {
-  .container {
-    padding: 0 16px;
-  }
-
   .row_block {
     margin-bottom: 24px;
   }

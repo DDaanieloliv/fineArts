@@ -1,0 +1,18 @@
+.hero_overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,#f5f0e8f2,#f5f0e8d9 60%,#f5f0e8bf);
+  z-index: -1;
+}
+
+.lists_section {
+  background: var(--warm-white);
+  padding: 56px 0;
+  border-bottom: 1px solid var(--warm-beige);
+}
+
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px;
+}

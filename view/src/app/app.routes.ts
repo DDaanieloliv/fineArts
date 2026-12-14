@@ -4,7 +4,7 @@ import { BrowsePage } from './pages/browse-page/browse-page';
 import { CollectionPage } from './pages/collection-page/collection-page';
 import { BlogPage } from './pages/blog-page/blog-page';
 import { CollectionTheme } from './components/collection-theme/collection-theme';
-import { ContentPage } from './components/content-page/content-page';
+import { ContentPage } from './pages/content-page/content-page';
 
 export const routes: Routes = [
   {

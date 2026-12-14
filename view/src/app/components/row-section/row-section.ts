@@ -1,9 +1,12 @@
 import {
   Component,
   ElementRef,
+  EventEmitter,
   HostListener,
   Input,
   OnChanges,
+  Output,
+  SimpleChanges,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { RelatedSection } from '../../core/model/relatedSection.model';
@@ -48,6 +51,9 @@ export class RowSection implements OnChanges {
 
   @Input()
   public editor_pick: boolean | null = null;
+
+  @Output()
+  public collectionNameChange = new EventEmitter<string | null>();
 
   private selectedRandomCollectionId: number | null = null;
 
@@ -152,8 +158,20 @@ export class RowSection implements OnChanges {
     this.isContentPage = currentPath === '/content';
   }
 
-  ngOnChanges(): void {
-      this.buildPosters();
+  ngOnChanges(changes: SimpleChanges): void {
+    this.buildPosters();
+
+    if (changes['collectionId']) {
+      const collection = this.collectionId !== null
+        ? this.service.getAllCollections().find(
+          (item) => item.id === this.collectionId
+        )
+          : undefined;
+
+          this.collectionNameChange.emit(
+            collection?.name ?? null
+          );
+    }
   }
 
   private buildPosters(): void {
@@ -186,7 +204,7 @@ export class RowSection implements OnChanges {
 
     if (this.collectionId !== null) {
 
-      const selectedCollection = availableCollections.find(
+      const selectedCollection = collections.find(
         (collection) => collection.id === this.collectionId
       );
 
