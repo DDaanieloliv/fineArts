@@ -16,7 +16,7 @@ export class ContentHero  {
   public contentPoster: Poster | null = null;
 
   ngOnInit(){
-    console.log(`${this.contentPoster}`);
+    console.log(`${this.contentPoster?.poster_title}`);
     const propertieGenre = this.contentPoster?.genre;
     if (propertieGenre !== undefined && propertieGenre !== null) {
       this.genres = propertieGenre;

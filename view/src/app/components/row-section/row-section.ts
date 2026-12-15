@@ -23,9 +23,6 @@ import { Collection } from '../../core/model/collection.model';
 export class RowSection implements OnChanges {
 
   @Input()
-  public rowLimit: number = -1;
-
-  @Input()
   public collectionId: number | null = null;
 
   @Input()
@@ -52,25 +49,14 @@ export class RowSection implements OnChanges {
   @Input()
   public editor_pick: boolean | null = null;
 
-  @Output()
-  public collectionNameChange = new EventEmitter<string | null>();
-
   private selectedRandomCollectionId: number | null = null;
 
   protected posters: RelatedSection[] = [];
 
   protected isContentPage = false;
 
-  @Input()
-  public defaultCollectionNames: string[] | null = [
-    'High-Tension Thrillers',
-    'Films That Touch Your Heart',
-    'Nordic Series',
-    'Organised Crime',
-    'Summer Times',
-    'Noir Classics',
-    'European Cinema',
-  ];
+  @Output()
+  public collectionNameChange = new EventEmitter<string | null>();
 
   protected rowControls: Record<number, {
       canScrollLeft: boolean;
@@ -171,6 +157,7 @@ export class RowSection implements OnChanges {
           this.collectionNameChange.emit(
             collection?.name ?? null
           );
+
     }
   }
 
@@ -212,33 +199,6 @@ export class RowSection implements OnChanges {
         collectionsToDisplay = [selectedCollection];
       }
 
-    } else if (this.defaultCollectionNames?.length) {
-
-      const selectedCollections = this.defaultCollectionNames
-      .map((name) =>
-           collections.find((collection) => collection.name === name)
-          )
-          .filter(
-            (collection): collection is Collection =>
-            collection !== undefined
-          );
-
-          const uniqueCollections = [
-            ...new Map(
-              selectedCollections.map((collection) => [
-                collection.id,
-                collection,
-              ])
-            ).values(),
-          ];
-
-          collectionsToDisplay = uniqueCollections.filter(
-            (collection) =>
-            availableCollections.some(
-              (available) => available.id === collection.id
-            )
-          );
-
     } else {
 
       let selectedCollection = availableCollections.find(
@@ -263,12 +223,7 @@ export class RowSection implements OnChanges {
       }
     }
 
-    const limitedCollections =
-      this.rowLimit >= 0
-        ? collectionsToDisplay.slice(0, this.rowLimit)
-        : collectionsToDisplay;
-
-    this.posters = limitedCollections.map((collection) => {
+    this.posters = collectionsToDisplay.map((collection) => {
 
       const collectionPosters =
         postersByCollection.get(collection.id) ?? [];
@@ -282,6 +237,30 @@ export class RowSection implements OnChanges {
             : collectionPosters,
       };
     });
+  }
+
+  protected debbug(content: Poster) {
+    const title = content.poster_title;
+    const identity = content.id;
+    const relatedCollectionsId = content.collectionIds;
+    const relatedCollections = this.service.getAllCollections().filter(
+      (collection) => relatedCollectionsId.includes(collection.id)
+    );
+
+    console.log(`
+      Related Poster:
+        identity: ${identity}
+        title: ${title}
+        collections:
+          ${relatedCollections.map(
+            (collection) => collection.name
+          ).join(', ')}
+          genres:
+            ${relatedCollections.map(
+              (collection) => collection.genre.join(', ')
+            ).join(', ')}
+    `);
+
   }
 
   private matchesPosterFilters(poster: Poster): boolean {

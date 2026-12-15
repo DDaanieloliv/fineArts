@@ -31,7 +31,6 @@ export class HomePage {
   protected onCollectionNameChange(name: string | null): void {
     this.collectionName = name;
     console.log(this.collectionName);
-
   }
 
   constructor(private service: HttpService) {
