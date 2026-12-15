@@ -3,6 +3,16 @@
 </section>
 
 <section class="row_section_container">
-  <app-row-section [posterLimit]="10"/>
+  @for(collection of row_section; track collectionId) {
+    <div class="related_head" >
+      <h2 class="label related_heading">
+        {{ collection.name }}
+      </h2>
+    </div>
+    <app-row-section
+      [collectionId]="collectionId"
+      [posterLimit]="10"
+      (collectionNameChange)="onCollectionNameChange($event)"/>
+  }
 </section>
 
