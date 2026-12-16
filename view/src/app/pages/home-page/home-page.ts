@@ -28,11 +28,6 @@ export class HomePage {
 
   protected row_section: Collection[] = [];
 
-  protected onCollectionNameChange(name: string | null): void {
-    this.collectionName = name;
-    console.log(this.collectionName);
-  }
-
   constructor(
     private service: HttpService,
     private element: ElementRef<HTMLElement>,

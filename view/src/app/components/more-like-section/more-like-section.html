@@ -11,7 +11,7 @@
 
       <app-row-section
         [genre]="posterGenres"
-        [collectionIds]="relatedCollections"
+        [collectionIdsToMatch]="relatedCollections"
         [excludePosterId]="respectiveContentId"
         [posterLimit]="10"
       />
@@ -28,7 +28,7 @@
 
       <app-row-section
         [genre]="posterGenres"
-        [collectionIds]="genreMatchedCollections"
+        [collectionIdsToMatch]="genreMatchedCollections"
         [excludePosterId]="respectiveContentId"
         [posterLimit]="10"
         (recomendationGenre)="updateRecomendationTags($event)"
