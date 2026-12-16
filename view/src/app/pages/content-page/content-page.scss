@@ -11,6 +11,16 @@
   border-bottom: 1px solid var(--warm-beige);
 }
 
+.section_label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
 .container {
   max-width: 1440px;
   margin: 0 auto;

@@ -14,21 +14,21 @@ export class MoreLikeSection implements OnChanges {
   @Input()
   public respectiveContentId: number | null = null;
 
-  protected relatedCollections: string[] = ['European Cinema'];
+  protected posterGenres: string[] | null = null;
 
-  constructor(private service: HttpService) { }
+  protected relatedCollections: number[] = [];
+
+  constructor(private service: HttpService){}
 
   ngOnChanges(): void {
 
     if (this.respectiveContentId === null) {
-      this.relatedCollections = [];
       return;
     }
 
-    this.relatedCollections = this.service
-    .getCollectionsByPosterId(this.respectiveContentId)
-    .map((collection) => collection.name);
-
+    const poster = this.respectiveContentId;
+    const posterEntity = this.service.getPosterById(poster);
+    this.relatedCollections = posterEntity?.collectionIds ?? [];
   }
 
   protected filterRelatedCollections(posterId: number): Collection[] {

@@ -49,7 +49,8 @@ export class RowSection implements OnChanges {
   @Input()
   public editor_pick: boolean | null = null;
 
-  private selectedRandomCollectionId: number | null = null;
+  @Input()
+  public collectionIds: number[] = [];
 
   protected posters: RelatedSection[] = [];
 
@@ -162,10 +163,9 @@ export class RowSection implements OnChanges {
   }
 
   private buildPosters(): void {
-
     const filteredPosters = this.service
-    .getAllPosters()
-    .filter((poster) => this.matchesPosterFilters(poster));
+      .getAllPosters()
+      .filter((poster) => this.matchesPosterFilters(poster));
 
     const collections = this.service.getAllCollections();
 
@@ -177,20 +177,19 @@ export class RowSection implements OnChanges {
       collections.map((collection) => [
         collection.id,
         this.service
-        .getPostersByCollectionId(collection.id)
-        .filter((poster) => filteredPosterIds.has(poster.id)),
+          .getPostersByCollectionId(collection.id)
+          .filter((poster) => filteredPosterIds.has(poster.id)),
       ])
     );
 
     const availableCollections = collections.filter(
       (collection) =>
-      (postersByCollection.get(collection.id)?.length ?? 0) > 0
+        (postersByCollection.get(collection.id)?.length ?? 0) > 0
     );
 
     let collectionsToDisplay: Collection[] = [];
 
     if (this.collectionId !== null) {
-
       const selectedCollection = collections.find(
         (collection) => collection.id === this.collectionId
       );
@@ -198,33 +197,15 @@ export class RowSection implements OnChanges {
       if (selectedCollection) {
         collectionsToDisplay = [selectedCollection];
       }
-
     } else {
+      const firstAvailableCollection = availableCollections[0];
 
-      let selectedCollection = availableCollections.find(
-        (collection) =>
-        collection.id === this.selectedRandomCollectionId
-      );
-
-      if (!selectedCollection && availableCollections.length > 0) {
-
-        const randomIndex = Math.floor(
-          Math.random() * availableCollections.length
-        );
-
-        selectedCollection = availableCollections[randomIndex];
-      }
-
-      this.selectedRandomCollectionId =
-        selectedCollection?.id ?? null;
-
-      if (selectedCollection) {
-        collectionsToDisplay = [selectedCollection];
+      if (firstAvailableCollection) {
+        collectionsToDisplay = [firstAvailableCollection];
       }
     }
 
     this.posters = collectionsToDisplay.map((collection) => {
-
       const collectionPosters =
         postersByCollection.get(collection.id) ?? [];
 
@@ -275,6 +256,12 @@ export class RowSection implements OnChanges {
       this.type === undefined ||
       poster.type === this.type;
 
+    const matchesCollections =
+      !this.collectionIds?.length ||
+      this.collectionIds.some((id) =>
+        poster.collectionIds.includes(id)
+      );
+
     const matchesYear =
       this.year === null ||
       this.year === undefined ||
@@ -310,12 +297,13 @@ export class RowSection implements OnChanges {
 
     return (
       matchesTitle &&
-      matchesType &&
-      matchesYear &&
-      matchesCountries &&
-      matchesGenre &&
-      matchesLanguage &&
-      matchesEditorPick
+        matchesType &&
+        matchesYear &&
+        matchesCountries &&
+        matchesGenre &&
+        matchesLanguage &&
+        matchesEditorPick &&
+        matchesCollections
     );
   }
 }

@@ -8,13 +8,17 @@
         </h2>
       </div>
 
-      <app-row-section [posterLimit]="10"/>
+      <app-row-section
+        [genre]="posterGenres"
+        [posterLimit]="10"
+        [collectionIds]="relatedCollections"
+        />
 
     </section>
     <section class="related is_visible">
       <div class="related__head" id="">
         <h2 class="label related__heading">
-          More From {{relatedCollections.at(0)}}
+          More From
         </h2>
       </div>
 
