@@ -132,11 +132,12 @@ i {
 .poster_card_image {
   position: relative;
   aspect-ratio: 2 / 3;
-  background: var(--gray);
-  color: var(--gray);
+  background: var(--warm-white-20);
+  border: 1px solid var(--gray);
+  color: transparent;
   overflow: hidden;
   border-radius: 4px;
-  box-shadow: 0 6px 18px -8px var(--pure-black);
+  box-shadow: 0 4px 12px -6px #14100c2e;
   transition: box-shadow .25s ease;
 
   display: flex;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, HostListener } from '@angular/core';
 import { RowSection } from '../../components/row-section/row-section';
 import { Hero } from '../../components/hero/hero';
 import { HttpService } from '../../core/services/http.service';
@@ -33,11 +33,60 @@ export class HomePage {
     console.log(this.collectionName);
   }
 
-  constructor(private service: HttpService) {
+  constructor(
+    private service: HttpService,
+    private element: ElementRef<HTMLElement>,
+             ) {
     this.row_section = this.service
     .getAllCollections()
     .filter((collection) =>
             this.defaultCollectionNames.includes(collection.name)
            );
   }
+
+
+  @HostListener('window:resize')
+  protected onWindowResize(): void {
+    this.updateRowOpacities();
+  }
+
+  @HostListener('window:scroll')
+  protected onWindowScroll(): void {
+    this.updateRowOpacities();
+  }
+
+  protected updateRowOpacities(): void {
+    const rows = Array.from(
+      this.element.nativeElement.querySelectorAll<HTMLElement>(
+        '.row'
+      )
+    );
+
+    const viewportCenter = window.innerHeight / 2;
+
+    rows.sort((a, b) => {
+      const rectA = a.getBoundingClientRect();
+      const rectB = b.getBoundingClientRect();
+
+      const centerA = (rectA.top + rectA.bottom) / 2;
+      const centerB = (rectB.top + rectB.bottom) / 2;
+
+      const distanceA = Math.abs(centerA - viewportCenter);
+      const distanceB = Math.abs(centerB - viewportCenter);
+
+      return distanceA - distanceB;
+    });
+
+    for (let index = 0; index < rows.length; index++) {
+      const r = rows.at(index);
+      if (r) {
+       r.style.opacity = index === 0 ? '1' : '0.40';
+       const head = r.querySelector<HTMLElement>('.related_head');
+       const carousel = r.querySelector<HTMLElement>('app-row-section');
+       if (head) head.style.opacity = index === 0 ? '1' : '0.40';
+       if (carousel) carousel.style.opacity = index === 0 ? '1' : '0.40';
+      }
+    }
+  }
+
 }

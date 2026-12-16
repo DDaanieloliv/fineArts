@@ -2,7 +2,6 @@ import {
   Component,
   ElementRef,
   EventEmitter,
-  HostListener,
   Input,
   OnChanges,
   Output,
@@ -49,7 +48,7 @@ export class RowSection implements OnChanges {
   public editor_pick: boolean | null = null;
 
   @Input()
-  public collectionIds: number[] | null = null;
+  public collectionIdsToMatch: number[] | null = null;
 
   @Input()
   public excludePosterId: number | null = null;
@@ -65,16 +64,6 @@ export class RowSection implements OnChanges {
       canScrollLeft: boolean;
       canScrollRight: boolean;
     }> = {};
-
-  @HostListener('window:resize')
-  protected onWindowResize(): void {
-    this.updateRowOpacities();
-  }
-
-  @HostListener('window:scroll')
-  protected onWindowScroll(): void {
-    this.updateRowOpacities();
-  }
 
   protected onMouseEnterCarousel() {
     const viewports =
@@ -108,34 +97,6 @@ export class RowSection implements OnChanges {
         canScrollRight: viewport.scrollLeft < maxScrollLeft - 1,
       },
     };
-  }
-
-  protected updateRowOpacities(): void {
-    const rows = Array.from(
-      this.elementRef.nativeElement.querySelectorAll<HTMLElement>(
-        '.row_block'
-      )
-    );
-
-    const viewportCenter = window.innerHeight / 2;
-
-    let focusedRow: HTMLElement | null = null;
-    let minDistance = Infinity;
-
-    for (const row of rows) {
-      const rect = row.getBoundingClientRect();
-      const center = (rect.top + rect.bottom) / 2;
-      const distance = Math.abs(center - viewportCenter);
-
-      if (distance < minDistance) {
-        minDistance = distance;
-        focusedRow = row;
-      }
-    }
-
-    for (const row of rows) {
-      row.style.opacity = row === focusedRow ? '1' : '0.40';
-    }
   }
 
   constructor(
@@ -177,10 +138,10 @@ export class RowSection implements OnChanges {
       .getAllPosters()
       .filter((poster) => this.matchesPosterFilters(poster));
 
-    const collectionNames = this.collectionIds !== null
+    const collectionNames = this.collectionIdsToMatch !== null
       ? collections
           .filter((collection) =>
-            this.collectionIds!.includes(collection.id)
+            this.collectionIdsToMatch!.includes(collection.id)
           )
           .map((collection) => collection.name)
           .join(', ')
@@ -188,7 +149,7 @@ export class RowSection implements OnChanges {
 
     const rowId =
       this.collectionId ??
-      this.collectionIds?.[0] ??
+      this.collectionIdsToMatch?.[0] ??
       0;
 
     const rowHead =
@@ -203,32 +164,7 @@ export class RowSection implements OnChanges {
             this.posterLimit >= 0
               ? filteredPosters.slice(0, this.posterLimit)
               : filteredPosters,
-        }]
-      : [];
-  }
-
-  protected debbug(content: Poster) {
-    const title = content.poster_title;
-    const identity = content.id;
-    const relatedCollectionsId = content.collectionIds;
-    const relatedCollections = this.service.getAllCollections().filter(
-      (collection) => relatedCollectionsId.includes(collection.id)
-    );
-
-    console.log(`
-      Related Poster:
-        identity: ${identity}
-        title: ${title}
-        collections:
-          ${relatedCollections.map(
-            (collection) => collection.name
-          ).join(', ')}
-          genres:
-            ${relatedCollections.map(
-              (collection) => collection.genre.join(', ')
-            ).join(', ')}
-    `);
-
+        }] : [];
   }
 
   private matchesPosterFilters(poster: Poster): boolean {
@@ -252,8 +188,8 @@ export class RowSection implements OnChanges {
       poster.collectionIds.includes(this.collectionId);
 
     const matchesCollections =
-      this.collectionIds === null ||
-      this.collectionIds.some((id) =>
+      this.collectionIdsToMatch === null ||
+      this.collectionIdsToMatch.some((id) =>
         poster.collectionIds.includes(id)
       );
 
@@ -302,5 +238,28 @@ export class RowSection implements OnChanges {
       matchesEditorPick &&
       matchesExcludedPoster
     );
+  }
+
+  protected debbug(content: Poster) {
+    const title = content.poster_title;
+    const identity = content.id;
+    const relatedCollectionsId = content.collectionIds;
+    const relatedCollections = this.service.getAllCollections().filter(
+      (collection) => relatedCollectionsId.includes(collection.id)
+    );
+
+    console.log(`
+                Related Poster:
+                  identity: ${identity}
+                title: ${title}
+                collections:
+                  ${relatedCollections.map(
+                    (collection) => collection.name
+                ).join(', ')}
+                genres:
+                  ${relatedCollections.map(
+                    (collection) => collection.genre.join(', ')
+                ).join(', ')}
+                `);
   }
 }

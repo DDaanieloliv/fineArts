@@ -4,15 +4,16 @@
 
 <section class="row_section_container">
   @for(collection of row_section; track collection.id) {
-    <div class="related_head" >
-      <h2 class="label related_heading">
-        {{ collection.name }}
-      </h2>
+    <div class="row">
+      <div class="related_head" >
+        <h2 class="label related_heading">
+          {{ collection.name }}
+        </h2>
+      </div>
+      <app-row-section
+        [collectionId]="collection.id"
+        [posterLimit]="10"
+        />
     </div>
-    <app-row-section
-      [collectionId]="collection.id"
-      [posterLimit]="10"
-      />
   }
 </section>
-
