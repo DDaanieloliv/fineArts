@@ -1,8 +1,9 @@
 <section class="more_like_section">
   <div class="section_inner">
+
     <section class="related is_visible">
 
-      <div class="related__head" id="">
+      <div class="related__head">
         <h2 class="label related__heading">
           You might also like
         </h2>
@@ -10,20 +11,30 @@
 
       <app-row-section
         [genre]="posterGenres"
-        [posterLimit]="10"
         [collectionIds]="relatedCollections"
-        />
+        [excludePosterId]="respectiveContentId"
+        [posterLimit]="10"
+      />
 
     </section>
+
     <section class="related is_visible">
-      <div class="related__head" id="">
+
+      <div class="related__head">
         <h2 class="label related__heading">
-          More From
+          More From {{recomendationGenresNames}}
         </h2>
       </div>
 
-      <app-row-section [posterLimit]="10"/>
+      <app-row-section
+        [genre]="posterGenres"
+        [collectionIds]="genreMatchedCollections"
+        [excludePosterId]="respectiveContentId"
+        [posterLimit]="10"
+        (recomendationGenre)="updateRecomendationTags($event)"
+      />
 
     </section>
+
   </div>
 </section>

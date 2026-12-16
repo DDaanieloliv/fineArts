@@ -12,7 +12,6 @@ import { Router, RouterLink } from '@angular/router';
 import { RelatedSection } from '../../core/model/relatedSection.model';
 import { Poster } from '../../core/model/poster.model';
 import { HttpService } from '../../core/services/http.service';
-import { Collection } from '../../core/model/collection.model';
 
 @Component({
   imports: [RouterLink],
@@ -23,10 +22,10 @@ import { Collection } from '../../core/model/collection.model';
 export class RowSection implements OnChanges {
 
   @Input()
-  public collectionId: number | null = null;
+  public posterLimit: number = 10;
 
   @Input()
-  public posterLimit: number = 10;
+  public collectionId: number | null = null;
 
   @Input()
   public poster_title: string | null = null;
@@ -50,14 +49,17 @@ export class RowSection implements OnChanges {
   public editor_pick: boolean | null = null;
 
   @Input()
-  public collectionIds: number[] = [];
+  public collectionIds: number[] | null = null;
+
+  @Input()
+  public excludePosterId: number | null = null;
 
   protected posters: RelatedSection[] = [];
 
   protected isContentPage = false;
 
   @Output()
-  public collectionNameChange = new EventEmitter<string | null>();
+  public recomendationGenre = new EventEmitter<string[]>();
 
   protected rowControls: Record<number, {
       canScrollLeft: boolean;
@@ -148,76 +150,61 @@ export class RowSection implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     this.buildPosters();
 
-    if (changes['collectionId']) {
-      const collection = this.collectionId !== null
-        ? this.service.getAllCollections().find(
-          (item) => item.id === this.collectionId
-        )
-          : undefined;
-
-          this.collectionNameChange.emit(
-            collection?.name ?? null
-          );
-
+    if (changes['genre']) {
+      const recomendations = this.genre;
+      console.log(`${recomendations}`);
+      this.recomendationGenre.emit(recomendations ?? []);
     }
   }
 
+
   private buildPosters(): void {
+    const collections = this.service.getAllCollections();
+
+    const selectedCollection =
+      this.collectionId !== null
+        ? collections.find(
+            (collection) => collection.id === this.collectionId
+          )
+        : undefined;
+
+    if (this.collectionId !== null && !selectedCollection) {
+      this.posters = [];
+      return;
+    }
+
     const filteredPosters = this.service
       .getAllPosters()
       .filter((poster) => this.matchesPosterFilters(poster));
 
-    const collections = this.service.getAllCollections();
+    const collectionNames = this.collectionIds !== null
+      ? collections
+          .filter((collection) =>
+            this.collectionIds!.includes(collection.id)
+          )
+          .map((collection) => collection.name)
+          .join(', ')
+      : '';
 
-    const filteredPosterIds = new Set(
-      filteredPosters.map((poster) => poster.id)
-    );
+    const rowId =
+      this.collectionId ??
+      this.collectionIds?.[0] ??
+      0;
 
-    const postersByCollection = new Map<number, Poster[]>(
-      collections.map((collection) => [
-        collection.id,
-        this.service
-          .getPostersByCollectionId(collection.id)
-          .filter((poster) => filteredPosterIds.has(poster.id)),
-      ])
-    );
+    const rowHead =
+      selectedCollection?.name ??
+      collectionNames;
 
-    const availableCollections = collections.filter(
-      (collection) =>
-        (postersByCollection.get(collection.id)?.length ?? 0) > 0
-    );
-
-    let collectionsToDisplay: Collection[] = [];
-
-    if (this.collectionId !== null) {
-      const selectedCollection = collections.find(
-        (collection) => collection.id === this.collectionId
-      );
-
-      if (selectedCollection) {
-        collectionsToDisplay = [selectedCollection];
-      }
-    } else {
-      const firstAvailableCollection = availableCollections[0];
-
-      if (firstAvailableCollection) {
-        collectionsToDisplay = [firstAvailableCollection];
-      }
-    }
-
-    this.posters = collectionsToDisplay.map((collection) => {
-      const collectionPosters =
-        postersByCollection.get(collection.id) ?? [];
-
-      return {
-        id: collection.id,
-        related_head: collection.name,
-        related_titles:
-          this.posterLimit >= 0
-            ? collectionPosters.slice(0, this.posterLimit)
-            : collectionPosters,
-      };
-    });
+    this.posters = filteredPosters.length > 0
+      ? [{
+          id: rowId,
+          related_head: rowHead,
+          related_titles:
+            this.posterLimit >= 0
+              ? filteredPosters.slice(0, this.posterLimit)
+              : filteredPosters,
+        }]
+      : [];
   }
 
   protected debbug(content: Poster) {
@@ -256,8 +243,16 @@ export class RowSection implements OnChanges {
       this.type === undefined ||
       poster.type === this.type;
 
+    const matchesExcludedPoster =
+      this.excludePosterId === null ||
+      poster.id !== this.excludePosterId;
+
+    const matchesCollectionId =
+      this.collectionId === null ||
+      poster.collectionIds.includes(this.collectionId);
+
     const matchesCollections =
-      !this.collectionIds?.length ||
+      this.collectionIds === null ||
       this.collectionIds.some((id) =>
         poster.collectionIds.includes(id)
       );
@@ -277,7 +272,7 @@ export class RowSection implements OnChanges {
       );
 
     const matchesGenre =
-      !this.genre?.length ||
+      this.genre === null ||
       this.genre.some((genre) =>
         poster.genre.some(
           (posterGenre) =>
@@ -297,13 +292,15 @@ export class RowSection implements OnChanges {
 
     return (
       matchesTitle &&
-        matchesType &&
-        matchesYear &&
-        matchesCountries &&
-        matchesGenre &&
-        matchesLanguage &&
-        matchesEditorPick &&
-        matchesCollections
+      matchesType &&
+      matchesCollectionId &&
+      matchesCollections &&
+      matchesYear &&
+      matchesCountries &&
+      matchesGenre &&
+      matchesLanguage &&
+      matchesEditorPick &&
+      matchesExcludedPoster
     );
   }
 }

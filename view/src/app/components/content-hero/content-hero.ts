@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Poster } from '../../core/model/poster.model';
 
@@ -8,14 +8,14 @@ import { Poster } from '../../core/model/poster.model';
   styleUrl: './content-hero.scss',
   templateUrl: './content-hero.html',
 })
-export class ContentHero  {
+export class ContentHero implements OnChanges {
 
   protected genres: string[] = [];
 
   @Input()
   public contentPoster: Poster | null = null;
 
-  ngOnInit(){
+  ngOnChanges(): void {
     console.log(`${this.contentPoster?.poster_title}`);
     const propertieGenre = this.contentPoster?.genre;
     if (propertieGenre !== undefined && propertieGenre !== null) {

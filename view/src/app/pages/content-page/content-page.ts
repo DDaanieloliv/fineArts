@@ -25,25 +25,20 @@ export class ContentPage {
 
   protected contentEntity: Poster | null = null
 
-  ngOnInit() {
-    this.r.queryParamMap.subscribe(params => {
+  ngOnInit(): void {
+    this.r.queryParamMap.subscribe((params) => {
       const content = params.get('title');
 
-      this.contentId = content !== null
-        ? Number(content)
-        : null
-    });
+      const posterId =
+        content !== null ? Number(content) : null;
 
-    const posterId = this.contentId
-    if (posterId !== null) {
-      const entity = this.service.getPosterById(posterId);
-      if (entity !== undefined) {
-        this.contentEntity = entity;
-      } else {
-        this.contentId = null;
-      }
-    } else {
-      this.contentId = posterId;
-    }
+      const entity =
+        posterId !== null && Number.isInteger(posterId)
+          ? this.service.getPosterById(posterId)
+          : undefined;
+
+      this.contentEntity = entity ?? null;
+      this.contentId = entity?.id ?? null;
+    });
   }
 }
